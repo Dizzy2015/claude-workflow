@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path' | xargs -r npx prettier --write --log-level warn"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path' | grep -Eq '(^|/)\\.env(\\..*)?$|credentials|secrets' && { echo 'Blocked: edits to secret or env files are not allowed.' >&2; exit 2; } || exit 0"
+          }
+        ]
+      }
+    ]
+  }
+}
